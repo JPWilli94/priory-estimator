@@ -170,20 +170,23 @@ function calculateCarpetEstimate(data) {
     + (CARPET_MISC_PER_M2 * area) + CARPET_ADMIN_FEE;
 
   // Confidence multipliers inline (defined after this function but needed here)
-  const multipliers = { high: { low: 0.98, high: 1.05 }, medium: { low: 0.95, high: 1.10 }, low: { low: 0.90, high: 1.30 } };
+  const multipliers = { high: { low: 0.95, high: 1.05 }, medium: { low: 0.95, high: 1.10 }, low: { low: 0.90, high: 1.30 } };
   const m = multipliers[confidence];
 
-  let total_low  = Math.round(((carpetLow  * area) + fixedTotal) * m.low);
-  let total_high = Math.round(((carpetHigh * area) + fixedTotal) * m.high);
+  let total_low  = roundEstimateLow(((carpetLow  * area) + fixedTotal) * m.low);
+  let total_high = roundEstimateHigh(((carpetHigh * area) + fixedTotal) * m.high);
 
   return { total_low, total_high, confidence };
 }
 
 const confidenceMultipliers = {
-  high:   { low: 0.98, high: 1.05 },
+  high:   { low: 0.95, high: 1.05 },
   medium: { low: 0.95, high: 1.10 },
   low:    { low: 0.90, high: 1.30 },
 };
+
+const roundEstimateLow  = (val) => Math.floor(val / 50) * 50;
+const roundEstimateHigh = (val) => Math.ceil(val / 50) * 50;
 
 const VOLUME_DISCOUNT_THRESHOLD = 50;
 const VOLUME_DISCOUNT_RATE = 0.05;
@@ -275,8 +278,8 @@ function calculateEstimate({ room_size_m2, product_brand, product_range, subfloo
   // Total before confidence
   const subtotal = (totalProduct + totalMaterials + totalLabour) * volumeDiscount;
 
-  let total_low  = Math.round(subtotal * m.low);
-  let total_high = Math.round(subtotal * m.high);
+  let total_low  = roundEstimateLow(subtotal * m.low);
+  let total_high = roundEstimateHigh(subtotal * m.high);
 
   return { scenario, confidence, total_low, total_high };
 }
@@ -310,8 +313,8 @@ function calculateClickEstimate(data) {
   const m = confidenceMultipliers[confidence];
   return {
     confidence,
-    total_low:  Math.round(subtotal * m.low),
-    total_high: Math.round(subtotal * m.high),
+    total_low:  roundEstimateLow(subtotal * m.low),
+    total_high: roundEstimateHigh(subtotal * m.high),
   };
 }
 
@@ -1227,6 +1230,9 @@ function StepEstimate({ data, onRestart }) {
         <div style={{ display: "inline-block", background: badge.bg, color: badge.color, border: `1px solid ${badge.border}`, borderRadius: 20, padding: "4px 12px", fontSize: 11, fontFamily: "'Montserrat', sans-serif", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>
           {badge.label}
         </div>
+        <p style={{ fontSize: 12.5, color: "#cbd5e1", margin: "14px 0 0", lineHeight: 1.55 }}>
+          Looking for a similar finish at a different budget? We can talk you through alternative ranges at your free home survey or in our Leamington Spa showroom.
+        </p>
       </div>
 
       {/* Details */}
