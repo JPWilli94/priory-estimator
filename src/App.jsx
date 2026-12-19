@@ -52,12 +52,12 @@ const productCosts = {
 // click_ws = Click Plank/Tile, click_lp = Click Herringbone / Twist, click_chevron = Click Chevron
 const clickProductCosts = {
   "Floorify Click": {
-    "Planks & Small Tiles (4mm)":   { cost: 40, tier: 2, installType: "click_ws" },
-    "Long Planks (4mm)":            { cost: 45, tier: 2, installType: "click_ws" },
-    "Big Tiles (5.5mm)":            { cost: 53, tier: 2, installType: "click_ws" },
-    "XL Planks (4.5mm)":            { cost: 55, tier: 2, installType: "click_ws" },
-    "Herringbone / Twist (4.5mm)":  { cost: 55, tier: 2, installType: "click_lp" },
-    "Chevron (6mm)":                { cost: 62, tier: 2, installType: "click_chevron" },
+    "Planks & Small Tiles (4mm)":   { cost: 40, tier: 3, installType: "click_ws" },
+    "Long Planks (4mm)":            { cost: 45, tier: 3, installType: "click_ws" },
+    "Big Tiles (5.5mm)":            { cost: 53, tier: 3, installType: "click_ws" },
+    "XL Planks (4.5mm)":            { cost: 55, tier: 3, installType: "click_ws" },
+    "Herringbone / Twist (4.5mm)":  { cost: 55, tier: 3, installType: "click_lp" },
+    "Chevron (6mm)":                { cost: 62, tier: 3, installType: "click_chevron" },
   },
 };
 
@@ -341,8 +341,8 @@ const C = {
   inputBg:     "#f9fafa",
 };
 
-const stepsLVT    = ["Material", "Area", "Type", "Product", "Subfloor", "Contact", "Estimate"];
-const stepsClick  = ["Material", "Area", "Type", "Product", "Details", "Contact", "Estimate"];
+const stepsLVT    = ["Material", "Type", "Area", "Product", "Subfloor", "Contact", "Estimate"];
+const stepsClick  = ["Material", "Type", "Area", "Product", "Details", "Contact", "Estimate"];
 const stepsCarpet = ["Material", "Area", "Carpet", "Options", "Contact", "Estimate"];
 
 const roomOptionsLVT = [
@@ -625,8 +625,8 @@ function StepLvtType({ data, setData, onNext, onBack }) {
   const choose = (value) => setData(d => d.lvt_type === value ? d : ({
     ...d,
     lvt_type: value,
-    // Switching between Gluedown and Click clears the other type's selections
-    product_brand: "", product_range: "",
+    // Switching between Gluedown and Click clears the other type's selections (and pre-selects Floorify Click)
+    product_brand: value === "click" ? "Floorify Click" : "", product_range: "",
     subfloor_type: "", floor_level: "", is_new_build: false, property_age: "",
     mix_floor: 50, mix_subfloor: 50, mix_concrete_age: 50,
     click_underlay: "", click_condition: "", click_subfloor: "",
@@ -1351,8 +1351,9 @@ export default function PrioryEstimator() {
           <div style={{ background: C.card, borderRadius: 12, padding: "32px 28px", boxShadow: "0 4px 24px rgba(30,36,39,0.10)", border: `1px solid ${C.border}` }}>
             <ProgressBar current={step} steps={steps} />
             {step === 0 && <StepMaterial data={data} setData={setData} onNext={next} />}
-            {step === 1 && <StepRoom     data={data} setData={setData} onNext={next} onBack={back} />}
-            {!isCarpet && step === 2 && <StepLvtType data={data} setData={setData} onNext={next} onBack={back} />}
+            {!isCarpet && step === 1 && <StepLvtType data={data} setData={setData} onNext={next} onBack={back} />}
+            {!isCarpet && step === 2 && <StepRoom     data={data} setData={setData} onNext={next} onBack={back} />}
+            {isCarpet  && step === 1 && <StepRoom     data={data} setData={setData} onNext={next} onBack={back} />}
             {!isCarpet && step === 3 && <StepProduct data={data} setData={setData} onNext={next} onBack={back} />}
             {!isCarpet && !isClick && step === 4 && <StepSubfloor    data={data} setData={setData} onNext={next} onBack={back} />}
             {isClick && step === 4 && <StepClickOptions data={data} setData={setData} onNext={next} onBack={back} />}
