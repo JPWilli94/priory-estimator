@@ -52,12 +52,12 @@ const productCosts = {
 // click_ws = Click Plank/Tile, click_lp = Click Herringbone / Twist, click_chevron = Click Chevron
 const clickProductCosts = {
   "Floorify Click": {
-    "Planks & Small Tiles (4mm)":   { cost: 40, tier: 3, installType: "click_ws" },
-    "Long Planks (4mm)":            { cost: 45, tier: 3, installType: "click_ws" },
-    "Big Tiles (5.5mm)":            { cost: 53, tier: 3, installType: "click_ws" },
-    "XL Planks (4.5mm)":            { cost: 55, tier: 3, installType: "click_ws" },
-    "Herringbone / Twist (4.5mm)":  { cost: 55, tier: 3, installType: "click_lp" },
-    "Chevron (6mm)":                { cost: 62, tier: 3, installType: "click_chevron" },
+    "Planks & Small Tiles (4mm)":   { cost: 40, tier: 2,   installType: "click_ws" },
+    "Long Planks (4mm)":            { cost: 45, tier: 2,   installType: "click_ws" },
+    "Big Tiles (5.5mm)":            { cost: 53, tier: 3.5, installType: "click_ws" },
+    "XL Planks (4.5mm)":            { cost: 55, tier: 3,   installType: "click_ws" },
+    "Herringbone / Twist (4.5mm)":  { cost: 55, tier: 3,   installType: "click_lp" },
+    "Chevron (6mm)":                { cost: 62, tier: 4,   installType: "click_chevron" },
   },
 };
 
@@ -612,9 +612,19 @@ function StepRoom({ data, setData, onNext, onBack }) {
 }
 
 function StarRating({ tier }) {
+  const full = Math.floor(tier);
+  const half = tier - full >= 0.5 ? 1 : 0;
+  const empty = 4 - full - half;
   return (
-    <span style={{ color: C.teal, fontSize: 12, letterSpacing: 1 }}>
-      {"★".repeat(tier)}{"☆".repeat(4 - tier)}
+    <span style={{ color: C.teal, fontSize: 12, letterSpacing: 1, display: "inline-flex", alignItems: "center" }} aria-label={`${tier} out of 4 stars`}>
+      {"★".repeat(full)}
+      {half > 0 && (
+        <span style={{ position: "relative", display: "inline-block" }}>
+          <span>☆</span>
+          <span style={{ position: "absolute", left: 0, top: 0, width: "50%", overflow: "hidden" }}>★</span>
+        </span>
+      )}
+      {"☆".repeat(empty)}
     </span>
   );
 }
