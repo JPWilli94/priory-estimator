@@ -1073,6 +1073,22 @@ function StepContact({ data, setData, onNext, onBack }) {
           <Input value={data.postcode} onChange={v => setData(d => ({ ...d, postcode: v }))} placeholder="CV32 4AB" />
           {data.postcode.length > 0 && !isValidPostcode && <p style={{ fontSize: 11, color: "#c0392b", fontFamily: "'Montserrat', sans-serif", marginTop: 4 }}>Please enter a valid UK postcode</p>}
         </div>
+        <div>
+          <Label>Additional notes <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0, color: C.muted }}>(optional)</span></Label>
+          <textarea
+            value={data.notes ?? ""}
+            onChange={e => setData(d => ({ ...d, notes: e.target.value }))}
+            placeholder="e.g. target fitting dates, existing flooring to remove, or any questions for us..."
+            rows={3}
+            style={{
+              width: "100%", padding: "12px 14px", borderRadius: 6,
+              border: `1.5px solid ${C.border}`, fontSize: 14,
+              fontFamily: "'Montserrat', sans-serif", color: C.charcoal,
+              background: C.white, outline: "none", resize: "vertical",
+              boxSizing: "border-box", lineHeight: 1.5,
+            }}
+          />
+        </div>
       </div>
       <div style={{ marginBottom: 20, display: "flex", flexDirection: "column", gap: 14 }}>
         <div onClick={() => setData(d => ({ ...d, dataConsent: !d.dataConsent }))} style={{
@@ -1167,6 +1183,7 @@ function StepEstimate({ data, onRestart }) {
           estimate_low:  fmt(result.total_low),
           estimate_high: fmt(result.total_high),
           subfloor:      detailLabel,
+          notes:         (data.notes ?? "").trim() || "None",
           marketing:     data.marketing ? "Yes — opted in" : "No — not opted in",
         }, EMAILJS_PUBLIC_KEY);
         setEmailSent(true);
@@ -1257,6 +1274,14 @@ function StepEstimate({ data, onRestart }) {
             ))}
           </div>
         </div>
+        {(data.notes ?? "").trim() && (
+          <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 14, marginTop: 14 }}>
+            <div style={{ fontSize: 10, color: C.muted, fontFamily: "'Montserrat', sans-serif", fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>Your notes</div>
+            <div style={{ fontSize: 13, color: C.text, fontFamily: "'Montserrat', sans-serif", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
+              {data.notes.trim()}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Disclaimer */}
@@ -1309,7 +1334,7 @@ const defaultData = {
   carpet_price_mode: "tier", carpet_tier: "", carpet_exact_price: "",
   carpet_underlay: "", carpet_doorbar_type: "", carpet_doorbar_qty: "",
   carpet_stairs: "", carpet_stair_qty: "", carpet_uplift: "",
-  name: "", email: "", phone: "", postcode: "", dataConsent: false, marketing: false,
+  name: "", email: "", phone: "", postcode: "", notes: "", dataConsent: false, marketing: false,
 };
 
 export default function PrioryEstimator() {
